@@ -1,116 +1,809 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="dark">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Simpan Video TikTok &amp; Facebook</title>
-<style>
-  :root {
-    --bg: #f6f4ef; --ink: #1b1d22; --muted: #6b6f78; --card: #ffffff;
-    --line: #dcd8cf; --accent: #1f5eff; --accent-ink: #ffffff; --err: #c62828;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #14161a; --ink: #eceef2; --muted: #9096a3; --card: #1d2026;
-            --line: #2c3038; --accent: #6b92ff; --accent-ink: #0c1020; --err: #ff7b7b; }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink);
-         font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
-  main { max-width: 560px; margin: 0 auto; padding: 48px 20px 64px; }
-  h1 { font-size: 2rem; line-height: 1.15; margin: 0 0 8px; letter-spacing: -0.02em; }
-  p.sub { color: var(--muted); margin: 0 0 28px; }
-  .row { display: flex; gap: 8px; }
-  input { flex: 1; min-width: 0; padding: 14px; font: inherit; color: var(--ink);
-          background: var(--card); border: 1.5px solid var(--line); border-radius: 10px; }
-  input:focus, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  button { font: inherit; font-weight: 600; cursor: pointer; border: 0; border-radius: 10px;
-           padding: 14px 18px; background: var(--accent); color: var(--accent-ink); }
-  button.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
-  button:disabled { opacity: .6; cursor: wait; }
-  #msg { min-height: 1.5em; margin: 12px 0 0; color: var(--err); font-size: .95rem; }
-  #result { display: none; margin-top: 20px; background: var(--card);
-            border: 1.5px solid var(--line); border-radius: 14px; overflow: hidden; }
-  #result img { width: 100%; max-height: 320px; object-fit: cover; display: block; background: var(--line); }
-  #result .body { padding: 16px; }
-  #title { font-weight: 600; margin: 0 0 2px; overflow-wrap: anywhere; }
-  #meta { color: var(--muted); font-size: .9rem; margin: 0 0 14px; }
-  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-  .actions a { flex: 1; text-align: center; text-decoration: none; padding: 12px 14px;
-               border-radius: 10px; font-weight: 600; }
-  .actions a.main { background: var(--accent); color: var(--accent-ink); }
-  .actions a.alt { border: 1.5px solid var(--line); color: var(--ink); }
-  small { display: block; margin-top: 32px; color: var(--muted); font-size: .85rem; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GTID Download Lab — Studio Downloader</title>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#090d16',
+                        panelDark: '#0f1623',
+                        borderDark: '#1e293b',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Subtle Bento Dot-Grid Background */
+        .bg-dot-grid {
+            background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+            background-size: 22px 22px;
+        }
+        html:not(.dark) .bg-dot-grid {
+            background-image: radial-gradient(rgba(15, 23, 42, 0.09) 1px, transparent 1px);
+        }
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-reveal {
+            animation: slideUpFade 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
 </head>
-<body>
-<main>
-  <h1>Simpan video TikTok dan Facebook</h1>
-  <p class="sub">Tempel link video publik, lalu unduh sebagai MP4 atau audio saja.</p>
+<body class="bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 font-sans antialiased min-h-screen bg-dot-grid transition-colors duration-300 selection:bg-emerald-500 selection:text-white">
 
-  <div class="row">
-    <input id="url" type="url" inputmode="url" placeholder="Tempel link di sini" autocomplete="off" aria-label="Link video">
-    <button id="go">Cek link</button>
-  </div>
-  <p id="msg" role="alert"></p>
+    <!-- Top Navigation Bar -->
+    <nav class="sticky top-0 z-30 backdrop-blur-md bg-white/80 dark:bg-[#090d16]/80 border-b border-slate-200 dark:border-slate-800/80">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <!-- Brand Identity -->
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-500">
+                    <i data-lucide="arrow-down-to-line" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-[16px] tracking-tight">GTID Download Lab</span>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10.5px] font-mono font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                            v2.4 LAB
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Toktokder &amp; FBdownder Engine</p>
+                </div>
+            </div>
 
-  <section id="result" aria-live="polite">
-    <img id="thumb" alt="">
-    <div class="body">
-      <p id="title"></p>
-      <p id="meta"></p>
-      <div class="actions">
-        <a id="dlVideo" class="main" href="#">Unduh video (MP4)</a>
-        <a id="dlAudio" class="alt" href="#">Audio saja</a>
-      </div>
+            <!-- Right Controls: Theme Toggle -->
+            <div class="flex items-center gap-2.5">
+                <span class="hidden md:inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Demo Edukasi Aktif
+                </span>
+                <button 
+                    type="button" 
+                    onclick="toggleTheme()" 
+                    aria-label="Ubah Tema Terang atau Gelap"
+                    class="p-2.5 rounded-xl bg-white dark:bg-[#0f1623] border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-emerald-500/50 transition-colors cursor-pointer"
+                >
+                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+                    <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-slate-700"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Bento Workspace -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+
+        <!-- HERO BENTO CARD: Unified Smart Downloader -->
+        <section class="bg-white dark:bg-[#0f1623] border border-slate-200 dark:border-[#1e293b] rounded-3xl p-5 sm:p-8 shadow-xl shadow-slate-200/40 dark:shadow-black/40 transition-colors">
+            
+            <!-- Header + Platform Segmented Switcher -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                <div>
+                    <h1 class="text-2xl sm:text-[28px] font-extrabold tracking-tight text-slate-900 dark:text-white">
+                        Ekstraktor Video Instan
+                    </h1>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                        Tempel tautan TikTok atau Facebook — sistem otomatis mengenali sumber video.
+                    </p>
+                </div>
+
+                <!-- Segmented Pill Switcher -->
+                <div class="inline-flex p-1 rounded-2xl bg-slate-100 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 self-start md:self-auto">
+                    <button 
+                        type="button" 
+                        id="tab-tiktok" 
+                        onclick="switchPlatform('tiktok')"
+                        class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-[13px] font-semibold transition-all cursor-pointer bg-white dark:bg-[#162033] text-emerald-600 dark:text-emerald-400 shadow-sm border border-slate-200/80 dark:border-emerald-500/30"
+                    >
+                        <i data-lucide="music-2" class="w-3.5 h-3.5"></i>
+                        <span>Toktokder • No WM</span>
+                    </button>
+                    <button 
+                        type="button" 
+                        id="tab-facebook" 
+                        onclick="switchPlatform('facebook')"
+                        class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-[13px] font-semibold transition-all cursor-pointer text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 border border-transparent"
+                    >
+                        <i data-lucide="tv" class="w-3.5 h-3.5"></i>
+                        <span>FBdownder • Reels HD</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Unified Smart Input Bar -->
+            <div class="space-y-3">
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-1 group">
+                        <!-- Dynamic Platform Prefix Icon -->
+                        <div id="input-badge" class="absolute left-3.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5 px-2 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-mono font-medium pointer-events-none">
+                            <span id="badge-label">TT</span>
+                        </div>
+
+                        <input 
+                            type="url" 
+                            id="unified-input" 
+                            placeholder="Tempel link video TikTok di sini (contoh: https://www.tiktok.com/@user/video/...)" 
+                            autocomplete="off"
+                            class="w-full pl-14 pr-28 py-4 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-300 dark:border-slate-800 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all"
+                        >
+
+                        <!-- Right Input Quick Actions (Clear & Paste) -->
+                        <div class="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                            <button 
+                                type="button" 
+                                id="clear-btn" 
+                                onclick="clearUnifiedInput()" 
+                                title="Hapus tautan"
+                                class="hidden p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                            >
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                            <button 
+                                type="button" 
+                                onclick="pasteFromClipboard()" 
+                                class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-200/70 dark:bg-slate-800/90 hover:bg-slate-300/70 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium transition-colors cursor-pointer"
+                            >
+                                <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i>
+                                <span>Tempel</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Primary Submit Button -->
+                    <button 
+                        type="button" 
+                        id="extract-btn" 
+                        onclick="extractMedia()"
+                        class="sm:w-auto w-full px-7 py-4 rounded-2xl font-semibold text-sm text-white bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] shadow-lg shadow-emerald-600/20 transition-all flex items-center justify-center gap-2.5 cursor-pointer shrink-0"
+                    >
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        <span id="extract-btn-text">Ambil Video TikTok</span>
+                    </button>
+                </div>
+
+                <!-- Helper Bar: Validation Error & One-Click Demo Chips -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div id="error-banner" class="hidden items-center gap-1.5 text-xs font-medium text-rose-500">
+                        <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>
+                        <span id="error-text">Link tidak valid.</span>
+                    </div>
+
+                    <div id="auto-detect-notice" class="hidden items-center gap-1.5 text-xs font-medium text-sky-500">
+                        <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+                        <span id="auto-detect-text">Platform otomatis disesuaikan!</span>
+                    </div>
+
+                    <div class="flex items-center gap-2 ml-auto text-xs text-slate-500 dark:text-slate-400">
+                        <span>Coba Link Demo:</span>
+                        <button 
+                            type="button" 
+                            onclick="loadDemoLink('tiktok')" 
+                            class="px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-medium transition-colors cursor-pointer"
+                        >
+                            #DemoTikTok
+                        </button>
+                        <button 
+                            type="button" 
+                            onclick="loadDemoLink('facebook')" 
+                            class="px-2.5 py-1 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 border border-sky-500/20 font-medium transition-colors cursor-pointer"
+                        >
+                            #DemoReelsFB
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MIDDLE BENTO GRID: Live Extraction Preview (Left 7 cols) + Session History (Right 5 cols) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- LEFT PANEL: Live Extraction & Quality Selector -->
+            <section class="lg:col-span-7 bg-white dark:bg-[#0f1623] border border-slate-200 dark:border-[#1e293b] rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="film" class="w-4 h-4 text-emerald-500"></i>
+                        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                            Pratinjau &amp; Opsi Kualitas
+                        </h2>
+                    </div>
+                    <span id="preview-status-pill" class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                        Menunggu Input
+                    </span>
+                </div>
+
+                <!-- Empty State (Before Extraction) -->
+                <div id="preview-empty" class="my-auto py-10 px-4 text-center border-2 border-dashed border-slate-200 dark:border-slate-800/90 rounded-2xl">
+                    <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800/80 text-slate-400 mx-auto flex items-center justify-center mb-3">
+                        <i data-lucide="link-2" class="w-6 h-6"></i>
+                    </div>
+                    <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                        Belum ada video yang diproses
+                    </p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto mt-1 leading-relaxed">
+                        Tempel link di atas atau klik chip <span class="text-emerald-500 font-medium">#DemoTikTok</span> / <span class="text-sky-500 font-medium">#DemoReelsFB</span> untuk melihat opsi unduhan.
+                    </p>
+                </div>
+
+                <!-- Active Extraction Result Card -->
+                <div id="preview-active" class="hidden animate-reveal space-y-5">
+                    <!-- Media Info Header -->
+                    <div class="flex flex-col sm:flex-row gap-4 p-3.5 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800">
+                        <div class="relative w-full sm:w-28 h-36 sm:h-28 rounded-xl overflow-hidden bg-slate-800 shrink-0">
+                            <img id="media-thumb" src="https://placehold.co/320x320/0f172a/10b981?text=GTID+Video" alt="Thumbnail Video" class="w-full h-full object-cover">
+                            <span id="media-duration" class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-md bg-black/80 text-white font-mono text-[10px]">
+                                00:32
+                            </span>
+                        </div>
+                        <div class="flex-1 min-w-0 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center gap-2 mb-1.5">
+                                    <span id="media-platform-tag" class="px-2 py-0.5 rounded-md text-[10.5px] font-bold uppercase tracking-wide bg-emerald-500/15 text-emerald-500">
+                                        Toktokder • No Watermark
+                                    </span>
+                                </div>
+                                <h3 id="media-title" class="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-white line-clamp-2">
+                                    Setup Studio Minimalis &amp; Eksperimen Kode 2026
+                                </h3>
+                                <p id="media-author" class="text-xs text-slate-500 dark:text-slate-400 mt-1 font-mono">
+                                    @gtid.lab • ID #8829104
+                                </p>
+                            </div>
+                            <p id="media-source-url" class="text-[11px] text-slate-400 truncate mt-2 font-mono">
+                                https://www.tiktok.com/@gtid.tech/video/7481920394812
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Format Download Rows with Individual Progress Bars -->
+                    <div id="format-list" class="space-y-2.5">
+                        <!-- Dynamically populated by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT PANEL: Riwayat Unduhan Sesi (Session History) -->
+            <section class="lg:col-span-5 bg-white dark:bg-[#0f1623] border border-slate-200 dark:border-[#1e293b] rounded-3xl p-5 sm:p-6 flex flex-col">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="history" class="w-4 h-4 text-sky-500"></i>
+                        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                            Riwayat Sesi
+                        </h2>
+                    </div>
+                    <button 
+                        type="button" 
+                        id="clear-history-btn" 
+                        onclick="clearHistory()" 
+                        class="hidden text-xs text-slate-400 hover:text-rose-500 transition-colors cursor-pointer"
+                    >
+                        Bersihkan
+                    </button>
+                </div>
+
+                <!-- Empty History State -->
+                <div id="history-empty" class="my-auto py-10 px-4 text-center border border-slate-200/80 dark:border-slate-800/80 rounded-2xl bg-slate-50/50 dark:bg-[#090d16]/50">
+                    <i data-lucide="folder-clock" class="w-7 h-7 text-slate-400 mx-auto mb-2"></i>
+                    <p class="text-xs font-medium text-slate-600 dark:text-slate-300">Riwayat masih kosong</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Video yang kamu ekstrak akan muncul di sini untuk akses cepat.</p>
+                </div>
+
+                <!-- History Items List -->
+                <div id="history-list" class="hidden space-y-2.5 overflow-y-auto max-h-[310px] pr-1">
+                    <!-- Populated via JS -->
+                </div>
+            </section>
+
+        </div>
+
+        <!-- BOTTOM COMPACT INFO STRIP (3 Micro Bento Cards) -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white dark:bg-[#0f1623] border border-slate-200 dark:border-[#1e293b] rounded-2xl p-4 flex items-start gap-3.5">
+                <div class="p-2 rounded-xl bg-emerald-500/10 text-emerald-500 shrink-0">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+                </div>
+                <div>
+                    <h3 class="text-xs font-bold text-slate-800 dark:text-slate-200">Tanpa Watermark &amp; HD</h3>
+                    <p class="text-[11.5px] text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
+                        Mendukung pemisahan trek video MP4 1080p bersih serta ekstraksi audio MP3 langsung.
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-[#0f1623] border border-slate-200 dark:border-[#1e293b] rounded-2xl p-4 flex items-start gap-3.5">
+                <div class="p-2 rounded-xl bg-sky-500/10 text-sky-500 shrink-0">
+                    <i data-lucide="cpu" class="w-4 h-4"></i>
+                </div>
+                <div>
+                    <h3 class="text-xs font-bold text-slate-800 dark:text-slate-200">Deteksi Tautan Otomatis</h3>
+                    <p class="text-[11.5px] text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
+                        Tidak perlu ganti tab manual—tempel tautan TikTok atau Facebook Reels dan mode akan menyesuaikan.
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-[#0f1623] border border-slate-200 dark:border-[#1e293b] rounded-2xl p-4 flex items-start gap-3.5">
+                <div class="p-2 rounded-xl bg-amber-500/10 text-amber-500 shrink-0">
+                    <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+                </div>
+                <div>
+                    <h3 class="text-xs font-bold text-slate-800 dark:text-slate-200">Catatan Demo Edukasi</h3>
+                    <p class="text-[11.5px] text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
+                        Toolkit eksperimen download video. Demo edukasi, bukan bisnis downloader serius. Dibuat oleh GTID. Gunakan dengan bijak &amp; ikuti Terms of Service TikTok &amp; Facebook.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 max-w-sm w-[calc(100%-2.5rem)]">
+        <div class="bg-slate-900 dark:bg-[#131c2e] border border-emerald-500/40 text-white px-4 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3">
+            <div id="toast-icon-wrap" class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+                <p id="toast-title" class="text-xs font-bold text-white">Berhasil</p>
+                <p id="toast-message" class="text-[11.5px] text-slate-300 truncate mt-0.5">Aksi berhasil dijalankan.</p>
+            </div>
+        </div>
     </div>
-  </section>
 
-  <small>Unduh hanya video milikmu atau yang kamu punya izinnya. Hormati hak cipta kreator dan aturan platform.</small>
-</main>
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
 
-<script>
-  const $ = (id) => document.getElementById(id);
-  const go = $("go"), msg = $("msg"), result = $("result");
+        // Application State
+        let activePlatform = 'tiktok'; // 'tiktok' | 'facebook'
+        let sessionHistory = [];
 
-  function fmt(sec) {
-    if (!sec) return "";
-    const m = Math.floor(sec / 60), s = Math.round(sec % 60);
-    return m + ":" + String(s).padStart(2, "0");
-  }
+        const platformConfig = {
+            tiktok: {
+                name: 'Toktokder',
+                badge: 'TT',
+                placeholder: 'Tempel link video TikTok di sini (contoh: https://www.tiktok.com/@user/video/...)',
+                btnText: 'Ambil Video TikTok',
+                sampleUrl: 'https://www.tiktok.com/@gtid.tech/video/7481920394812',
+                accentBtnClass: 'bg-emerald-600 hover:bg-emerald-500 shadow-emerald-600/20',
+                badgeClass: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+                mockData: {
+                    title: 'Review Desk Setup & Eksperimen Coding 2026',
+                    author: '@gtid.tech • TikTok Creator',
+                    duration: '00:28',
+                    tag: 'Toktokder • Tanpa Watermark',
+                    tagClass: 'bg-emerald-500/15 text-emerald-500',
+                    thumb: 'https://placehold.co/320x320/064e3b/34d399?text=TikTok+HD',
+                    formats: [
+                        { id: 'tt-1080', label: 'MP4 1080p HD (Tanpa Watermark)', size: '9.2 MB', badge: 'TERBAIK', filename: 'Toktokder_1080p_NoWM.mp4' },
+                        { id: 'tt-720', label: 'MP4 720p Standard', size: '4.8 MB', badge: 'HEMAT', filename: 'Toktokder_720p.mp4' },
+                        { id: 'tt-mp3', label: 'MP3 Audio Only (Original Sound)', size: '1.4 MB', badge: 'AUDIO', filename: 'Toktokder_Audio.mp3' }
+                    ]
+                }
+            },
+            facebook: {
+                name: 'FBdownder',
+                badge: 'FB',
+                placeholder: 'Tempel link video / Reels Facebook public (contoh: https://www.facebook.com/watch/?v=...)',
+                btnText: 'Ambil Video Facebook',
+                sampleUrl: 'https://www.facebook.com/watch/?v=9827364510293',
+                accentBtnClass: 'bg-sky-600 hover:bg-sky-500 shadow-sky-600/20',
+                badgeClass: 'bg-sky-500/10 text-sky-600 dark:text-sky-400',
+                mockData: {
+                    title: 'GTID Community — Live Teardown & Pengujian Performa',
+                    author: 'GTID Official • Facebook Reels Public',
+                    duration: '01:14',
+                    tag: 'FBdownder • Reels & HD',
+                    tagClass: 'bg-sky-500/15 text-sky-500',
+                    thumb: 'https://placehold.co/320x320/0c4a6e/38bdf8?text=FB+Reels+HD',
+                    formats: [
+                        { id: 'fb-1080', label: 'MP4 1080p HD (Reels / Watch)', size: '14.6 MB', badge: 'HD', filename: 'FBdownder_1080p_HD.mp4' },
+                        { id: 'fb-720', label: 'MP4 720p Standard', size: '7.1 MB', badge: 'SD', filename: 'FBdownder_720p_SD.mp4' },
+                        { id: 'fb-mp3', label: 'MP3 Audio Only', size: '2.1 MB', badge: 'AUDIO', filename: 'FBdownder_Audio.mp3' }
+                    ]
+                }
+            }
+        };
 
-  async function check() {
-    const url = $("url").value.trim();
-    msg.textContent = "";
-    result.style.display = "none";
-    if (!url) { msg.textContent = "Tempel link dulu."; return; }
+        const inputEl = document.getElementById('unified-input');
+        const clearBtn = document.getElementById('clear-btn');
+        const errorBanner = document.getElementById('error-banner');
+        const errorText = document.getElementById('error-text');
+        const autoDetectNotice = document.getElementById('auto-detect-notice');
+        const autoDetectText = document.getElementById('auto-detect-text');
 
-    go.disabled = true; go.textContent = "Memeriksa...";
-    try {
-      const r = await fetch("/api/info", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url })
-      });
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.error || "Terjadi kesalahan.");
+        // Toggle Dark / Light Mode
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+        }
 
-      $("thumb").src = d.thumbnail || "";
-      $("thumb").style.display = d.thumbnail ? "block" : "none";
-      $("title").textContent = d.title;
-      $("meta").textContent = [d.uploader, fmt(d.duration)].filter(Boolean).join(" • ");
-      const q = encodeURIComponent(url);
-      $("dlVideo").href = "/api/download?url=" + q;
-      $("dlAudio").href = "/api/download?audio=1&url=" + q;
-      result.style.display = "block";
-    } catch (e) {
-      msg.textContent = e.message;
-    } finally {
-      go.disabled = false; go.textContent = "Cek link";
-    }
-  }
+        // Switch Platform Tab & Theme Accents
+        function switchPlatform(platform, isAutoDetected = false) {
+            if (activePlatform === platform && !isAutoDetected) return;
+            activePlatform = platform;
+            const cfg = platformConfig[platform];
 
-  go.addEventListener("click", check);
-  $("url").addEventListener("keydown", (e) => { if (e.key === "Enter") check(); });
-</script>
+            const tabTt = document.getElementById('tab-tiktok');
+            const tabFb = document.getElementById('tab-facebook');
+            const badgeWrap = document.getElementById('input-badge');
+            const badgeLabel = document.getElementById('badge-label');
+            const extractBtn = document.getElementById('extract-btn');
+            const extractBtnText = document.getElementById('extract-btn-text');
+
+            // Update Tabs
+            if (platform === 'tiktok') {
+                tabTt.className = 'flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-[13px] font-semibold transition-all cursor-pointer bg-white dark:bg-[#162033] text-emerald-600 dark:text-emerald-400 shadow-sm border border-slate-200/80 dark:border-emerald-500/30';
+                tabFb.className = 'flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-[13px] font-semibold transition-all cursor-pointer text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 border border-transparent';
+                inputEl.classList.remove('focus:border-sky-500', 'focus:ring-sky-500/20');
+                inputEl.classList.add('focus:border-emerald-500', 'focus:ring-emerald-500/20');
+            } else {
+                tabFb.className = 'flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-[13px] font-semibold transition-all cursor-pointer bg-white dark:bg-[#162033] text-sky-600 dark:text-sky-400 shadow-sm border border-slate-200/80 dark:border-sky-500/30';
+                tabTt.className = 'flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-[13px] font-semibold transition-all cursor-pointer text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 border border-transparent';
+                inputEl.classList.remove('focus:border-emerald-500', 'focus:ring-emerald-500/20');
+                inputEl.classList.add('focus:border-sky-500', 'focus:ring-sky-500/20');
+            }
+
+            // Update Input Badge & Button
+            badgeWrap.className = `absolute left-3.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-mono font-medium pointer-events-none ${cfg.badgeClass}`;
+            badgeLabel.textContent = cfg.badge;
+            inputEl.placeholder = cfg.placeholder;
+
+            extractBtn.className = `sm:w-auto w-full px-7 py-4 rounded-2xl font-semibold text-sm text-white active:scale-[0.99] shadow-lg transition-all flex items-center justify-center gap-2.5 cursor-pointer shrink-0 ${cfg.accentBtnClass}`;
+            extractBtnText.textContent = cfg.btnText;
+
+            if (isAutoDetected) {
+                autoDetectText.textContent = `Tautan ${cfg.name} terdeteksi — mode otomatis beralih!`;
+                autoDetectNotice.classList.remove('hidden');
+                autoDetectNotice.classList.add('flex');
+                setTimeout(() => {
+                    autoDetectNotice.classList.add('hidden');
+                    autoDetectNotice.classList.remove('flex');
+                }, 3200);
+            }
+        }
+
+        // Auto-detect TikTok or Facebook links on input/paste
+        inputEl.addEventListener('input', () => {
+            const val = inputEl.value.trim();
+            clearBtn.classList.toggle('hidden', val.length === 0);
+            hideError();
+
+            if (/tiktok\.com/i.test(val) && activePlatform !== 'tiktok') {
+                switchPlatform('tiktok', true);
+            } else if (/(facebook\.com|fb\.watch)/i.test(val) && activePlatform !== 'facebook') {
+                switchPlatform('facebook', true);
+            }
+        });
+
+        inputEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                extractMedia();
+            }
+        });
+
+        // Built-in Paste from Clipboard
+        async function pasteFromClipboard() {
+            try {
+                if (navigator.clipboard && navigator.clipboard.readText) {
+                    const text = await navigator.clipboard.readText();
+                    if (text && text.trim()) {
+                        inputEl.value = text.trim();
+                        inputEl.dispatchEvent(new Event('input'));
+                        showToast('Tautan Ditempel', 'Berhasil mengambil tautan dari clipboard.');
+                        return;
+                    }
+                }
+                throw new Error('Clipboard empty or restricted');
+            } catch (err) {
+                inputEl.focus();
+                showToast('Gunakan Ctrl+V / Tempel', 'Silakan tempel tautan langsung pada kolom input.');
+            }
+        }
+
+        function clearUnifiedInput() {
+            inputEl.value = '';
+            clearBtn.classList.add('hidden');
+            hideError();
+            inputEl.focus();
+        }
+
+        function loadDemoLink(platform) {
+            switchPlatform(platform, false);
+            inputEl.value = platformConfig[platform].sampleUrl;
+            clearBtn.classList.remove('hidden');
+            hideError();
+            extractMedia();
+        }
+
+        function showError(msg) {
+            errorText.textContent = msg;
+            errorBanner.classList.remove('hidden');
+            errorBanner.classList.add('flex');
+        }
+
+        function hideError() {
+            errorBanner.classList.add('hidden');
+            errorBanner.classList.remove('flex');
+        }
+
+        // Extract & Render Preview Card
+        function extractMedia() {
+            const url = inputEl.value.trim();
+            if (!url) {
+                showError('Tempelkan tautan video TikTok atau Facebook terlebih dahulu.');
+                inputEl.focus();
+                return;
+            }
+
+            const isTikTok = /tiktok\.com/i.test(url);
+            const isFacebook = /(facebook\.com|fb\.watch)/i.test(url);
+
+            if (!isTikTok && !isFacebook) {
+                showError('Format tautan tidak dikenali. Gunakan link tiktok.com, facebook.com, atau fb.watch.');
+                inputEl.focus();
+                return;
+            }
+
+            const detectedPlatform = isTikTok ? 'tiktok' : 'facebook';
+            if (detectedPlatform !== activePlatform) {
+                switchPlatform(detectedPlatform, true);
+            }
+
+            hideError();
+
+            // Button loading state
+            const btn = document.getElementById('extract-btn');
+            const cfg = platformConfig[detectedPlatform];
+            btn.disabled = true;
+            btn.classList.add('opacity-80', 'cursor-not-allowed');
+            btn.innerHTML = `
+                <svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span>Mengekstrak Media...</span>
+            `;
+
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.classList.remove('opacity-80', 'cursor-not-allowed');
+                btn.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4"></i><span id="extract-btn-text">${cfg.btnText}</span>`;
+                lucide.createIcons();
+
+                renderPreviewCard(detectedPlatform, url);
+                addToSessionHistory(detectedPlatform, url, cfg.mockData.title);
+            }, 750);
+        }
+
+        function renderPreviewCard(platform, url) {
+            const data = platformConfig[platform].mockData;
+            document.getElementById('preview-empty').classList.add('hidden');
+            const activeBox = document.getElementById('preview-active');
+            activeBox.classList.remove('hidden');
+
+            const statusPill = document.getElementById('preview-status-pill');
+            statusPill.textContent = 'Siap Diunduh';
+            statusPill.className = 'text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 font-medium';
+
+            document.getElementById('media-thumb').src = data.thumb;
+            document.getElementById('media-duration').textContent = data.duration;
+            const tagEl = document.getElementById('media-platform-tag');
+            tagEl.textContent = data.tag;
+            tagEl.className = `px-2 py-0.5 rounded-md text-[10.5px] font-bold uppercase tracking-wide ${data.tagClass}`;
+
+            document.getElementById('media-title').textContent = data.title;
+            document.getElementById('media-author').textContent = data.author;
+            document.getElementById('media-source-url').textContent = url;
+
+            const formatList = document.getElementById('format-list');
+            formatList.innerHTML = data.formats.map(fmt => `
+                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800 transition-all">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs sm:text-[13px] font-semibold text-slate-800 dark:text-slate-100 truncate">
+                                    ${fmt.label}
+                                </span>
+                                <span class="px-1.5 py-0.5 rounded text-[9.5px] font-mono font-bold bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">
+                                    ${fmt.badge}
+                                </span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 font-mono mt-0.5">Estimasi ukuran: ${fmt.size}</p>
+                        </div>
+
+                        <button 
+                            type="button" 
+                            id="dl-btn-${fmt.id}"
+                            onclick="simulateFileDownload('${fmt.id}', '${fmt.filename}')"
+                            class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 dark:bg-slate-800 hover:bg-emerald-600 dark:hover:bg-emerald-600 text-white transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
+                        >
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                            <span>Unduh</span>
+                        </button>
+                    </div>
+
+                    <!-- Simulated Progress Bar -->
+                    <div id="progress-wrap-${fmt.id}" class="hidden mt-2.5">
+                        <div class="flex justify-between text-[10.5px] font-mono text-slate-500 mb-1">
+                            <span>Menyiapkan aliran berkas...</span>
+                            <span id="progress-pct-${fmt.id}">0%</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                            <div id="progress-bar-${fmt.id}" class="h-full bg-emerald-500 rounded-full transition-all duration-150" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        // Individual Quality Download Progress Simulation
+        function simulateFileDownload(id, filename) {
+            const btn = document.getElementById(`dl-btn-${id}`);
+            const wrap = document.getElementById(`progress-wrap-${id}`);
+            const bar = document.getElementById(`progress-bar-${id}`);
+            const pct = document.getElementById(`progress-pct-${id}`);
+
+            if (btn.disabled) return;
+            btn.disabled = true;
+            btn.classList.add('opacity-60', 'cursor-not-allowed');
+            wrap.classList.remove('hidden');
+
+            let progress = 0;
+            const timer = setInterval(() => {
+                progress += Math.floor(Math.random() * 28) + 18;
+                if (progress >= 100) {
+                    progress = 100;
+                    bar.style.width = '100%';
+                    pct.textContent = '100%';
+                    clearInterval(timer);
+
+                    setTimeout(() => {
+                        btn.disabled = false;
+                        btn.classList.remove('opacity-60', 'cursor-not-allowed');
+                        btn.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400"></i><span>Selesai</span>`;
+                        lucide.createIcons();
+                        showToast('Unduhan Simulasi Selesai', `${filename} siap disimpan (mode demo edukasi).`);
+                    }, 250);
+                } else {
+                    bar.style.width = `${progress}%`;
+                    pct.textContent = `${progress}%`;
+                }
+            }, 140);
+        }
+
+        // Session History Management
+        function addToSessionHistory(platform, url, title) {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+            // Avoid duplicate consecutive entries
+            sessionHistory = sessionHistory.filter(item => item.url !== url);
+            sessionHistory.unshift({ platform, url, title, time: timeStr });
+            if (sessionHistory.length > 6) sessionHistory.pop();
+
+            renderSessionHistory();
+        }
+
+        function renderSessionHistory() {
+            const emptyEl = document.getElementById('history-empty');
+            const listEl = document.getElementById('history-list');
+            const clearHistoryBtn = document.getElementById('clear-history-btn');
+
+            if (sessionHistory.length === 0) {
+                emptyEl.classList.remove('hidden');
+                listEl.classList.add('hidden');
+                clearHistoryBtn.classList.add('hidden');
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            listEl.classList.remove('hidden');
+            clearHistoryBtn.classList.remove('hidden');
+
+            listEl.innerHTML = sessionHistory.map((item, idx) => {
+                const isTt = item.platform === 'tiktok';
+                const badgeColor = isTt
+                    ? 'bg-emerald-500/15 text-emerald-500'
+                    : 'bg-sky-500/15 text-sky-500';
+                const badgeText = isTt ? 'TT' : 'FB';
+
+                return `
+                    <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200 dark:border-slate-800/90 hover:border-slate-300 dark:hover:border-slate-700 transition-colors">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="px-1.5 py-0.5 rounded font-mono text-[10px] font-bold shrink-0 ${badgeColor}">${badgeText}</span>
+                                <p class="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">${item.title}</p>
+                            </div>
+                            <span class="text-[10px] font-mono text-slate-400 shrink-0">${item.time}</span>
+                        </div>
+                        <p class="text-[11px] font-mono text-slate-400 truncate mt-1.5">${item.url}</p>
+                        <div class="flex items-center gap-2 mt-2.5 pt-2 border-t border-slate-200/70 dark:border-slate-800/70">
+                            <button 
+                                type="button" 
+                                onclick="reprocessHistory(${idx})" 
+                                class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer"
+                            >
+                                <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+                                Muat Ulang
+                            </button>
+                            <span class="text-slate-300 dark:text-slate-700">•</span>
+                            <button 
+                                type="button" 
+                                onclick="copyHistoryUrl('${item.url}')" 
+                                class="text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white flex items-center gap-1 cursor-pointer"
+                            >
+                                <i data-lucide="copy" class="w-3 h-3"></i>
+                                Salin Link
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function reprocessHistory(index) {
+            const item = sessionHistory[index];
+            if (!item) return;
+            switchPlatform(item.platform, false);
+            inputEl.value = item.url;
+            clearBtn.classList.remove('hidden');
+            extractMedia();
+        }
+
+        function copyHistoryUrl(url) {
+            const tempInput = document.createElement('input');
+            tempInput.value = url;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Tautan Disalin', 'URL video berhasil disalin ke clipboard.');
+        }
+
+        function clearHistory() {
+            sessionHistory = [];
+            renderSessionHistory();
+            showToast('Riwayat Dibersihkan', 'Daftar riwayat sesi telah dikosongkan.');
+        }
+
+        // Toast Feedback
+        let toastTimer;
+        function showToast(title, message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-title').textContent = title;
+            document.getElementById('toast-message').textContent = message;
+
+            toast.classList.remove('opacity-0', 'translate-y-3');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-3');
+            }, 3200);
+        }
+    </script>
 </body>
 </html>
