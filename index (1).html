@@ -1,19 +1,174 @@
-<!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100b1d"><title>TokSave — TikTok Preview</title>
-<style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px 15px;background:radial-gradient(circle at 85% 5%,#39205a,transparent 32%),linear-gradient(145deg,#0b0811,#160e22);color:#fff;font-family:system-ui,Arial;display:flex;justify-content:center}.wrap{width:min(760px,100%)}header{display:flex;justify-content:space-between;margin:12px 0 42px}.brand{font-size:22px;font-weight:850}.brand span{color:#bd91ff}.pill{border:1px solid #49365e;border-radius:30px;padding:7px 12px;color:#d7c4f1;font-size:11px}.hero{text-align:center;margin-bottom:26px}.eyebrow{color:#c49cff;font-size:12px;letter-spacing:2px;font-weight:750}.hero h1{font-size:clamp(34px,7vw,54px);line-height:1.06;margin:13px 0}.hero p{color:#a79bb8;line-height:1.6}.card{background:linear-gradient(160deg,#1d152a,#130e1d);border:1px solid #30243f;border-radius:22px;padding:22px}.field{display:flex;gap:9px;background:#0e0a16;border:1px solid #3a2b4b;border-radius:14px;padding:8px}.field input{min-width:0;flex:1;background:transparent;border:0;outline:0;color:white;padding:10px;font-size:14px}button{border:0;border-radius:11px;padding:12px 16px;background:linear-gradient(135deg,#b16cff,#7b3fe0);color:white;font-weight:750}.secondary{background:#2a2038;border:1px solid #463456}.actions{display:flex;gap:10px;margin-top:12px}.status{display:none;margin-top:16px;padding:13px;border-radius:12px;background:#21172d;border:1px solid #49365e;color:#e7dafa;font-size:13px;line-height:1.55}.status.show{display:block}.preview{display:none;margin-top:18px;background:#0e0a16;border:1px solid #3a2b4b;border-radius:16px;padding:14px}.preview.show{display:block}.preview iframe{display:block;width:100%;max-width:390px;height:690px;margin:auto;border:0;border-radius:12px;background:#000}.note{color:#988ba8;font-size:12px;line-height:1.65;margin-top:17px}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:17px}.feature{background:#171120;border:1px solid #2c2139;border-radius:14px;padding:14px}.feature b{display:block;margin:7px 0}.feature small{color:#a79bb8;line-height:1.45}a{color:#cba7ff}footer{text-align:center;color:#786c86;font-size:11px;margin:28px 0}@media(max-width:560px){.features{grid-template-columns:1fr}.card{padding:17px}.field{flex-direction:column}.field button{width:100%}.preview iframe{height:min(690px,125vw)}}
-</style></head><body><main class="wrap">
-<header><div class="brand">TOK<span>SAVE</span></div><div class="pill">TIKTOK PREVIEW</div></header>
-<section class="hero"><div class="eyebrow">SIMPLE • FAST • CREATOR-RESPECTFUL</div><h1>Watch videos<br><span style="color:#bd91ff">made simple.</span></h1><p>Tempel tautan video TikTok publik untuk menampilkan preview resmi dan membuka video di TikTok.</p></section>
-<section class="card"><label for="url">TAUTAN VIDEO TIKTOK</label><div class="field"><input id="url" type="url" placeholder="https://www.tiktok.com/@akun/video/..." autocomplete="url"><button id="previewBtn">Tampilkan video</button></div><div class="actions"><button class="secondary" id="paste">Tempel</button><button class="secondary" id="clear">Hapus</button></div><div class="status" id="status" role="status" aria-live="polite"></div>
-<div class="preview" id="preview"><h3>Preview resmi TikTok</h3><iframe id="player" title="TikTok video player" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe><p style="font-size:12px;color:#aa9bb9">Video ditampilkan melalui pemutar resmi TikTok. Ketersediaannya mengikuti pengaturan kreator dan TikTok.</p></div>
-<p class="note">Website ini menampilkan preview resmi, bukan mengambil file video atau melewati pengaturan kreator. Jika kreator mengaktifkan opsi <b>Save video</b>, buka video di TikTok dan gunakan fitur unduh resmi. Video publik tetap dapat memiliki hak cipta.</p></section>
-<section class="features"><div class="feature">🔗<b>Tempel tautan</b><small>Masukkan URL video TikTok publik.</small></div><div class="feature">▶️<b>Preview resmi</b><small>Menampilkan pemutar TikTok bila video mendukung embed.</small></div><div class="feature">🛡️<b>Hormati kreator</b><small>Tidak melewati batasan unduhan atau privasi.</small></div></section><footer>TokSave • Preview melalui TikTok for Developers</footer></main>
-<script>
-const input=document.getElementById('url'),box=document.getElementById('status'),preview=document.getElementById('preview'),player=document.getElementById('player');
-function msg(t,m,link){box.replaceChildren();let b=document.createElement('b');b.textContent=t;let d=document.createElement('div');d.textContent=m;box.append(b,d);if(link){let a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Buka video di TikTok';a.style.display='inline-block';a.style.marginTop='9px';box.append(a)}box.classList.add('show')}
-function isTikTok(u){return /(^|\.)tiktok\.com$/i.test(u.hostname)}
-document.getElementById('previewBtn').onclick=async()=>{let raw=input.value.trim();preview.classList.remove('show');player.src='';box.classList.remove('show');if(!raw){msg('Link belum diisi','Tempel tautan video TikTok terlebih dahulu.');return}let u;try{u=new URL(raw)}catch{msg('Format link tidak valid','Pastikan link diawali https://');return}if(!['https:','http:'].includes(u.protocol)||!isTikTok(u)){msg('Link bukan TikTok','Masukkan tautan dari tiktok.com, vm.tiktok.com, atau vt.tiktok.com.');return}msg('Memuat preview…','Menghubungi layanan embed resmi TikTok.',u.href);try{let r=await fetch('https://www.tiktok.com/oembed?url='+encodeURIComponent(u.href));if(!r.ok)throw Error('TikTok tidak menyediakan data embed untuk tautan ini.');let data=await r.json();let doc=new DOMParser().parseFromString(data.html||'','text/html');let frame=doc.querySelector('iframe');if(!frame||!frame.src)throw Error('Kode preview tidak tersedia untuk video ini.');player.src=frame.src;preview.classList.add('show');msg('Preview siap','Video ditampilkan melalui pemutar resmi TikTok.',u.href)}catch(e){msg('Preview belum bisa dimuat',e.message+' Coba salin tautan video lengkap dari menu Bagikan di TikTok.',u.href)}};
-document.getElementById('paste').onclick=async()=>{try{input.value=await navigator.clipboard.readText();msg('Link ditempel','Tekan Tampilkan video untuk memuat preview.')}catch{msg('Clipboard tidak bisa diakses','Tekan lama kolom tautan lalu pilih Tempel.')}};
-document.getElementById('clear').onclick=()=>{input.value='';player.src='';preview.classList.remove('show');box.classList.remove('show');input.focus()};input.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('previewBtn').click()});
-</script></body></html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Downloader TikTok & Facebook</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4 font-sans">
+
+    <div class="max-w-lg w-full bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl">
+        <!-- Header -->
+        <div class="text-center mb-6">
+            <h1 class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
+                TT & FB Downloader
+            </h1>
+            <p class="text-slate-400 text-sm mt-1">
+                Tempel tautan video TikTok atau Facebook di bawah ini
+            </p>
+        </div>
+
+        <!-- Input & Tombol -->
+        <div class="space-y-3">
+            <input 
+                type="url" 
+                id="urlInput" 
+                placeholder="https://vt.tiktok.com/... atau https://www.facebook.com/..." 
+                class="w-full px-4 py-3.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none text-sm placeholder-slate-600"
+            >
+            <button 
+                id="btnSubmit" 
+                onclick="prosesVideo()" 
+                class="w-full py-3.5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold rounded-xl transition shadow-lg shadow-cyan-500/20 cursor-pointer"
+            >
+                Ambil Video
+            </button>
+        </div>
+
+        <!-- Pesan Status / Loading -->
+        <div id="statusBox" class="hidden mt-4 p-3 rounded-xl text-center text-sm"></div>
+
+        <!-- Card Hasil -->
+        <div id="resultBox" class="hidden mt-6 bg-slate-950 border border-slate-800 rounded-xl p-4">
+            <div class="flex flex-col sm:flex-row gap-4 items-center">
+                <img id="videoThumb" src="" alt="Thumbnail" class="w-28 h-28 object-cover rounded-lg bg-slate-800 shrink-0">
+                <div class="flex-1 text-center sm:text-left overflow-hidden w-full">
+                    <span id="badgePlatform" class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                        Platform
+                    </span>
+                    <p id="videoTitle" class="text-sm text-slate-300 mt-2 line-clamp-2 font-medium"></p>
+                    
+                    <div id="downloadButtons" class="mt-3 flex flex-wrap gap-2 justify-center sm:justify-start">
+                        <!-- Tombol download akan muncul di sini -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function prosesVideo() {
+            const url = document.getElementById('urlInput').value.trim();
+            const statusBox = document.getElementById('statusBox');
+            const resultBox = document.getElementById('resultBox');
+            const btnSubmit = document.getElementById('btnSubmit');
+            const downloadButtons = document.getElementById('downloadButtons');
+
+            if (!url) {
+                tampilkanStatus('Masukkan tautan video terlebih dahulu!', 'error');
+                return;
+            }
+
+            // Reset tampilan
+            resultBox.classList.add('hidden');
+            downloadButtons.innerHTML = '';
+            btnSubmit.disabled = true;
+            btnSubmit.innerText = 'Memproses...';
+            tampilkanStatus('Sedang mengekstrak video, mohon tunggu...', 'loading');
+
+            try {
+                if (url.includes('tiktok.com')) {
+                    await ambilTikTok(url);
+                } else if (url.includes('facebook.com') || url.includes('fb.watch')) {
+                    await ambilFacebook(url);
+                } else {
+                    throw new Error('Tautan tidak dikenali. Gunakan link TikTok atau Facebook yang valid.');
+                }
+            } catch (err) {
+                tampilkanStatus(err.message || 'Gagal mengambil video. Pastikan video bersifat publik.', 'error');
+            } finally {
+                btnSubmit.disabled = false;
+                btnSubmit.innerText = 'Ambil Video';
+            }
+        }
+
+        // Fungsi Ekstrak TikTok via API Publik TikWM
+        async function ambilTikTok(url) {
+            const res = await fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(url)}`);
+            const json = await res.json();
+
+            if (json.code !== 0 || !json.data) {
+                throw new Error('Video TikTok tidak ditemukan atau akun di-private.');
+            }
+
+            const data = json.data;
+            tampilkanHasil({
+                platform: 'TikTok',
+                title: data.title || 'Video TikTok Tanpa Judul',
+                thumb: data.cover,
+                links: [
+                    { label: 'MP4 (No Watermark)', url: data.play, color: 'bg-emerald-500 hover:bg-emerald-600 text-slate-950' },
+                    { label: 'MP3 Audio', url: data.music, color: 'bg-slate-700 hover:bg-slate-600 text-white' }
+                ]
+            });
+        }
+
+        // Fungsi Ekstrak Facebook via API Publik
+        async function ambilFacebook(url) {
+            // Menggunakan API publik pihak ketiga yang mendukung CORS
+            const res = await fetch(`https://api.ryzendesu.vip/api/downloader/fbdl?url=${encodeURIComponent(url)}`);
+            const json = await res.json();
+
+            if (!json.data || json.data.length === 0) {
+                throw new Error('Gagal mengambil video Facebook. Pastikan video bukan dari grup privat.');
+            }
+
+            const links = json.data.map(item => ({
+                label: `Unduh ${item.resolution || 'Video'}`,
+                url: item.url,
+                color: 'bg-blue-500 hover:bg-blue-600 text-white'
+            }));
+
+            tampilkanHasil({
+                platform: 'Facebook',
+                title: 'Video Facebook Siap Diunduh',
+                thumb: json.data[0].thumbnail || 'https://via.placeholder.com/150/1e293b/38bdf8?text=FB+Video',
+                links: links
+            });
+        }
+
+        function tampilkanHasil({ platform, title, thumb, links }) {
+            document.getElementById('statusBox').classList.add('hidden');
+            document.getElementById('badgePlatform').innerText = platform;
+            document.getElementById('videoTitle').innerText = title;
+            document.getElementById('videoThumb').src = thumb;
+
+            const container = document.getElementById('downloadButtons');
+            links.forEach(link => {
+                const a = document.createElement('a');
+                a.href = link.url;
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                a.className = `px-3.5 py-2 rounded-lg text-xs font-semibold transition ${link.color}`;
+                a.innerText = link.label;
+                container.appendChild(a);
+            });
+
+            document.getElementById('resultBox').classList.remove('hidden');
+        }
+
+        function tampilkanStatus(pesan, tipe) {
+            const box = document.getElementById('statusBox');
+            box.innerText = pesan;
+            box.classList.remove('hidden', 'bg-red-500/10', 'text-red-400', 'bg-cyan-500/10', 'text-cyan-400');
+
+            if (tipe === 'error') {
+                box.classList.add('bg-red-500/10', 'text-red-400');
+            } else {
+                box.classList.add('bg-cyan-500/10', 'text-cyan-400');
+            }
+        }
+    </script>
+</body>
+</html>
