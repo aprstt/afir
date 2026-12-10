@@ -1,174 +1,393 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Downloader TikTok & Facebook</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GTID Download Lab — Live Fetch API</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0b0f19',
+            surface: '#111827',
+            emeraldAccent: '#10b981',
+            skyAccent: '#0ea5e9'
+          }
+        }
+      }
+    };
+  </script>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4 font-sans">
+<body class="bg-obsidian text-slate-100 min-h-screen font-sans antialiased">
 
-    <div class="max-w-lg w-full bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl">
-        <!-- Header -->
-        <div class="text-center mb-6">
-            <h1 class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
-                TT & FB Downloader
-            </h1>
-            <p class="text-slate-400 text-sm mt-1">
-                Tempel tautan video TikTok atau Facebook di bawah ini
-            </p>
-        </div>
+  <div class="max-w-4xl mx-auto px-4 py-10">
+    <!-- Header -->
+    <header class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <span class="inline-block text-xs font-semibold tracking-wider uppercase px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 mb-2">
+          API Ready • v2.0
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">GTID Download Lab</h1>
+        <p class="text-slate-400 text-sm mt-1">Tempel tautan TikTok atau Facebook untuk mengambil link media asli melalui API.</p>
+      </div>
+    </header>
 
-        <!-- Input & Tombol -->
-        <div class="space-y-3">
-            <input 
-                type="url" 
-                id="urlInput" 
-                placeholder="https://vt.tiktok.com/... atau https://www.facebook.com/..." 
-                class="w-full px-4 py-3.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none text-sm placeholder-slate-600"
-            >
-            <button 
-                id="btnSubmit" 
-                onclick="prosesVideo()" 
-                class="w-full py-3.5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold rounded-xl transition shadow-lg shadow-cyan-500/20 cursor-pointer"
-            >
-                Ambil Video
+    <!-- Main Bento Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      
+      <!-- Kolom Kiri: Input & Hasil Video -->
+      <div class="lg:col-span-2 space-y-6">
+        
+        <!-- Kartu Input -->
+        <div class="bg-surface border border-slate-800 rounded-2xl p-6 shadow-xl">
+          <!-- Platform Switcher -->
+          <div class="flex gap-2 mb-4">
+            <button type="button" id="tab-tiktok" onclick="setPlatform('tiktok')"
+              class="px-4 py-2 rounded-xl text-sm font-medium bg-emerald-500 text-slate-950 transition">
+              TikTok
             </button>
-        </div>
+            <button type="button" id="tab-facebook" onclick="setPlatform('facebook')"
+              class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+              Facebook / Reels
+            </button>
+          </div>
 
-        <!-- Pesan Status / Loading -->
-        <div id="statusBox" class="hidden mt-4 p-3 rounded-xl text-center text-sm"></div>
-
-        <!-- Card Hasil -->
-        <div id="resultBox" class="hidden mt-6 bg-slate-950 border border-slate-800 rounded-xl p-4">
-            <div class="flex flex-col sm:flex-row gap-4 items-center">
-                <img id="videoThumb" src="" alt="Thumbnail" class="w-28 h-28 object-cover rounded-lg bg-slate-800 shrink-0">
-                <div class="flex-1 text-center sm:text-left overflow-hidden w-full">
-                    <span id="badgePlatform" class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-                        Platform
-                    </span>
-                    <p id="videoTitle" class="text-sm text-slate-300 mt-2 line-clamp-2 font-medium"></p>
-                    
-                    <div id="downloadButtons" class="mt-3 flex flex-wrap gap-2 justify-center sm:justify-start">
-                        <!-- Tombol download akan muncul di sini -->
-                    </div>
-                </div>
+          <!-- Input Field -->
+          <label for="video-url" class="block text-xs font-medium text-slate-400 mb-2">
+            Tautan Video (<span id="platform-label">TikTok</span>)
+          </label>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1">
+              <input id="video-url" type="url"
+                placeholder="https://www.tiktok.com/@username/video/..."
+                oninput="autoDetectPlatform(this.value)"
+                class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none pr-20" />
+              <button type="button" onclick="pasteClipboard()"
+                class="absolute right-2 top-1/2 -translate-y-1/2 text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1.5 rounded-lg transition">
+                Tempel
+              </button>
             </div>
+            <button type="button" id="fetch-btn" onclick="handleFetchVideo()"
+              class="bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-semibold text-sm px-6 py-3 rounded-xl transition flex items-center justify-center gap-2 shrink-0">
+              <span id="btn-text">Ambil Video</span>
+            </button>
+          </div>
+
+          <!-- Status / Error Alert -->
+          <div id="status-box" class="hidden mt-4 p-3.5 rounded-xl text-sm border"></div>
         </div>
+
+        <!-- Kartu Hasil Video Asli -->
+        <div id="result-card" class="hidden bg-surface border border-slate-800 rounded-2xl p-6 shadow-xl">
+          <div class="flex flex-col sm:flex-row gap-5">
+            <!-- Thumbnail / Video Preview -->
+            <div class="w-full sm:w-44 aspect-[9/16] bg-slate-950 rounded-xl overflow-hidden border border-slate-800 shrink-0 relative">
+              <img id="res-thumb" src="" alt="Thumbnail Video" class="w-full h-full object-cover" />
+              <span id="res-badge" class="absolute top-2 left-2 text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-black/70 text-emerald-400">
+                HD Ready
+              </span>
+            </div>
+
+            <!-- Metadata & Tombol Download -->
+            <div class="flex-1 flex flex-col justify-between">
+              <div>
+                <p id="res-author" class="text-xs font-semibold text-sky-400 mb-1">@author</p>
+                <h2 id="res-title" class="text-base font-semibold text-white line-clamp-3 mb-4">
+                  Judul video akan muncul di sini...
+                </h2>
+              </div>
+
+              <!-- Daftar Link Unduhan -->
+              <div id="download-links" class="space-y-2.5">
+                <!-- Tombol download di-render dinamis oleh JavaScript -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Kolom Kanan: Info Teknis & Riwayat -->
+      <div class="space-y-6">
+        <div class="bg-surface border border-slate-800 rounded-2xl p-5">
+          <h3 class="text-sm font-semibold text-white mb-2">Konfigurasi Endpoint</h3>
+          <p class="text-xs text-slate-400 leading-relaxed mb-3">
+            TikTok menggunakan endpoint publik standar. Untuk Facebook, pastikan mengganti <code class="text-emerald-400">FB_API_ENDPOINT</code> dengan URL backend Node.js/Python atau API RapidAPI milikmu.
+          </p>
+          <div class="text-xs bg-slate-950 p-3 rounded-xl border border-slate-800 text-slate-300 space-y-1">
+            <div><span class="text-slate-500">Status CORS:</span> <span class="text-emerald-400">Proxy / Blob Fallback</span></div>
+            <div><span class="text-slate-500">Format:</span> MP4 (H.264) & MP3</div>
+          </div>
+        </div>
+
+        <div class="bg-surface border border-slate-800 rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-semibold text-white">Riwayat Sesi</h3>
+            <button onclick="clearHistory()" class="text-xs text-slate-400 hover:text-white">Hapus</button>
+          </div>
+          <ul id="history-list" class="space-y-2 text-xs text-slate-400">
+            <li class="italic text-slate-500">Belum ada riwayat unduhan.</li>
+          </ul>
+        </div>
+      </div>
+
     </div>
+  </div>
 
-    <script>
-        async function prosesVideo() {
-            const url = document.getElementById('urlInput').value.trim();
-            const statusBox = document.getElementById('statusBox');
-            const resultBox = document.getElementById('resultBox');
-            const btnSubmit = document.getElementById('btnSubmit');
-            const downloadButtons = document.getElementById('downloadButtons');
+  <script>
+    // =========================================================================
+    // 1. KONFIGURASI ENDPOINT API
+    // =========================================================================
+    const API_CONFIG = {
+      // Contoh endpoint publik untuk TikTok (mengembalikan JSON berisi play, wmplay, music, cover)
+      TIKTOK_ENDPOINT: 'https://www.tikwm.com/api/',
 
-            if (!url) {
-                tampilkanStatus('Masukkan tautan video terlebih dahulu!', 'error');
-                return;
-            }
+      // Ganti dengan URL backend sendiri (misal: https://api-kamu.vercel.app/api/fb)
+      // atau endpoint RapidAPI Facebook Downloader
+      FACEBOOK_ENDPOINT: 'https://api-kamu.vercel.app/api/facebook'
+    };
 
-            // Reset tampilan
-            resultBox.classList.add('hidden');
-            downloadButtons.innerHTML = '';
-            btnSubmit.disabled = true;
-            btnSubmit.innerText = 'Memproses...';
-            tampilkanStatus('Sedang mengekstrak video, mohon tunggu...', 'loading');
+    let currentPlatform = 'tiktok';
 
-            try {
-                if (url.includes('tiktok.com')) {
-                    await ambilTikTok(url);
-                } else if (url.includes('facebook.com') || url.includes('fb.watch')) {
-                    await ambilFacebook(url);
-                } else {
-                    throw new Error('Tautan tidak dikenali. Gunakan link TikTok atau Facebook yang valid.');
-                }
-            } catch (err) {
-                tampilkanStatus(err.message || 'Gagal mengambil video. Pastikan video bersifat publik.', 'error');
-            } finally {
-                btnSubmit.disabled = false;
-                btnSubmit.innerText = 'Ambil Video';
-            }
+    // =========================================================================
+    // 2. UI & DETEKSI PLATFORM OTOMATIS
+    // =========================================================================
+    function setPlatform(platform) {
+      currentPlatform = platform;
+      const tabTikTok = document.getElementById('tab-tiktok');
+      const tabFb = document.getElementById('tab-facebook');
+      const label = document.getElementById('platform-label');
+      const input = document.getElementById('video-url');
+
+      if (platform === 'tiktok') {
+        tabTikTok.className = 'px-4 py-2 rounded-xl text-sm font-medium bg-emerald-500 text-slate-950 transition';
+        tabFb.className = 'px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+        label.textContent = 'TikTok';
+        input.placeholder = 'https://www.tiktok.com/@username/video/...';
+      } else {
+        tabFb.className = 'px-4 py-2 rounded-xl text-sm font-medium bg-sky-500 text-slate-950 transition';
+        tabTikTok.className = 'px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+        label.textContent = 'Facebook / Reels';
+        input.placeholder = 'https://www.facebook.com/watch/?v=... atau /reel/...';
+      }
+    }
+
+    function autoDetectPlatform(url) {
+      const lower = url.toLowerCase();
+      if (lower.includes('tiktok.com')) {
+        setPlatform('tiktok');
+      } else if (lower.includes('facebook.com') || lower.includes('fb.watch')) {
+        setPlatform('facebook');
+      }
+    }
+
+    async function pasteClipboard() {
+      try {
+        const text = await navigator.clipboard.readText();
+        const input = document.getElementById('video-url');
+        input.value = text;
+        autoDetectPlatform(text);
+      } catch (err) {
+        showStatus('Izin clipboard ditolak browser. Tempel link secara manual.', 'error');
+      }
+    }
+
+    function showStatus(message, type = 'info') {
+      const box = document.getElementById('status-box');
+      box.classList.remove('hidden', 'bg-red-500/10', 'border-red-500/30', 'text-red-300', 'bg-sky-500/10', 'border-sky-500/30', 'text-sky-300');
+      
+      if (type === 'error') {
+        box.classList.add('bg-red-500/10', 'border-red-500/30', 'text-red-300');
+      } else {
+        box.classList.add('bg-sky-500/10', 'border-sky-500/30', 'text-sky-300');
+      }
+      box.textContent = message;
+    }
+
+    function hideStatus() {
+      document.getElementById('status-box').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 3. FUNGSI UTAMA FETCH API
+    // =========================================================================
+    async function handleFetchVideo() {
+      const rawUrl = document.getElementById('video-url').value.trim();
+      const btn = document.getElementById('fetch-btn');
+      const btnText = document.getElementById('btn-text');
+
+      if (!rawUrl) {
+        showStatus('Masukkan tautan video terlebih dahulu.', 'error');
+        return;
+      }
+
+      // Set Loading State
+      btn.disabled = true;
+      btnText.textContent = 'Mengambil data...';
+      hideStatus();
+      document.getElementById('result-card').classList.add('hidden');
+
+      try {
+        let videoData;
+
+        if (currentPlatform === 'tiktok') {
+          videoData = await fetchTikTokData(rawUrl);
+        } else {
+          videoData = await fetchFacebookData(rawUrl);
         }
 
-        // Fungsi Ekstrak TikTok via API Publik TikWM
-        async function ambilTikTok(url) {
-            const res = await fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(url)}`);
-            const json = await res.json();
+        renderResult(videoData);
+        addHistory(videoData.title, currentPlatform);
+      } catch (error) {
+        console.error('Fetch Error:', error);
+        showStatus(error.message || 'Gagal mengambil video. Pastikan link bersifat publik dan API aktif.', 'error');
+      } finally {
+        btn.disabled = false;
+        btnText.textContent = 'Ambil Video';
+      }
+    }
 
-            if (json.code !== 0 || !json.data) {
-                throw new Error('Video TikTok tidak ditemukan atau akun di-private.');
-            }
+    // Fetch khusus TikTok
+    async function fetchTikTokData(videoUrl) {
+      const endpoint = `${API_CONFIG.TIKTOK_ENDPOINT}?url=${encodeURIComponent(videoUrl)}&hd=1`;
+      
+      const response = await fetch(endpoint, {
+        method: 'GET',
+        headers: { 'Accept': 'application/json' }
+      });
 
-            const data = json.data;
-            tampilkanHasil({
-                platform: 'TikTok',
-                title: data.title || 'Video TikTok Tanpa Judul',
-                thumb: data.cover,
-                links: [
-                    { label: 'MP4 (No Watermark)', url: data.play, color: 'bg-emerald-500 hover:bg-emerald-600 text-slate-950' },
-                    { label: 'MP3 Audio', url: data.music, color: 'bg-slate-700 hover:bg-slate-600 text-white' }
-                ]
-            });
-        }
+      if (!response.ok) {
+        throw new Error(`Server merespons dengan status ${response.status}`);
+      }
 
-        // Fungsi Ekstrak Facebook via API Publik
-        async function ambilFacebook(url) {
-            // Menggunakan API publik pihak ketiga yang mendukung CORS
-            const res = await fetch(`https://api.ryzendesu.vip/api/downloader/fbdl?url=${encodeURIComponent(url)}`);
-            const json = await res.json();
+      const json = await response.json();
 
-            if (!json.data || json.data.length === 0) {
-                throw new Error('Gagal mengambil video Facebook. Pastikan video bukan dari grup privat.');
-            }
+      // Validasi struktur respons API
+      if (json.code !== 0 || !json.data) {
+        throw new Error(json.msg || 'Video TikTok tidak ditemukan atau akun diprivat.');
+      }
 
-            const links = json.data.map(item => ({
-                label: `Unduh ${item.resolution || 'Video'}`,
-                url: item.url,
-                color: 'bg-blue-500 hover:bg-blue-600 text-white'
-            }));
+      const data = json.data;
+      return {
+        title: data.title || 'Video TikTok Tanpa Judul',
+        author: data.author?.unique_id ? `@${data.author.unique_id}` : 'TikTok Creator',
+        thumbnail: data.cover || data.origin_cover,
+        downloads: [
+          { label: 'Download MP4 (No Watermark HD)', url: data.hdplay || data.play, filename: `tiktok_${data.id}_hd.mp4`, primary: true },
+          { label: 'Download MP4 (Standard)', url: data.play, filename: `tiktok_${data.id}.mp4`, primary: false },
+          { label: 'Download Audio (MP3)', url: data.music, filename: `tiktok_${data.id}.mp3`, primary: false }
+        ].filter(item => Boolean(item.url))
+      };
+    }
 
-            tampilkanHasil({
-                platform: 'Facebook',
-                title: 'Video Facebook Siap Diunduh',
-                thumb: json.data[0].thumbnail || 'https://via.placeholder.com/150/1e293b/38bdf8?text=FB+Video',
-                links: links
-            });
-        }
+    // Fetch khusus Facebook (Membutuhkan Backend / RapidAPI)
+    async function fetchFacebookData(videoUrl) {
+      const response = await fetch(API_CONFIG.FACEBOOK_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+          // Jika memakai RapidAPI, tambahkan header di bawah ini:
+          // 'x-rapidapi-key': 'MASUKKAN_API_KEY_KAMU',
+          // 'x-rapidapi-host': 'HOST_API_KAMU'
+        },
+        body: JSON.stringify({ url: videoUrl })
+      });
 
-        function tampilkanHasil({ platform, title, thumb, links }) {
-            document.getElementById('statusBox').classList.add('hidden');
-            document.getElementById('badgePlatform').innerText = platform;
-            document.getElementById('videoTitle').innerText = title;
-            document.getElementById('videoThumb').src = thumb;
+      if (!response.ok) {
+        throw new Error('Endpoint Facebook belum terhubung atau merespons error. Pastikan URL backend sudah benar.');
+      }
 
-            const container = document.getElementById('downloadButtons');
-            links.forEach(link => {
-                const a = document.createElement('a');
-                a.href = link.url;
-                a.target = '_blank';
-                a.rel = 'noopener noreferrer';
-                a.className = `px-3.5 py-2 rounded-lg text-xs font-semibold transition ${link.color}`;
-                a.innerText = link.label;
-                container.appendChild(a);
-            });
+      const data = await response.json();
 
-            document.getElementById('resultBox').classList.remove('hidden');
-        }
+      // Sesuaikan properti di bawah ini dengan format JSON dari backend/API yang kamu pakai
+      return {
+        title: data.title || 'Video Facebook / Reels',
+        author: data.author || 'Facebook Video',
+        thumbnail: data.thumbnail || 'https://placehold.co/400x700/111827/10b981?text=FB+Video',
+        downloads: [
+          { label: 'Download Kualitas HD (720p/1080p)', url: data.hd_url, filename: 'facebook_hd.mp4', primary: true },
+          { label: 'Download Kualitas SD', url: data.sd_url, filename: 'facebook_sd.mp4', primary: false }
+        ].filter(item => Boolean(item.url))
+      };
+    }
 
-        function tampilkanStatus(pesan, tipe) {
-            const box = document.getElementById('statusBox');
-            box.innerText = pesan;
-            box.classList.remove('hidden', 'bg-red-500/10', 'text-red-400', 'bg-cyan-500/10', 'text-cyan-400');
+    // =========================================================================
+    // 4. RENDER HASIL & FORCE DOWNLOAD BLOB
+    // =========================================================================
+    function renderResult(data) {
+      document.getElementById('res-thumb').src = data.thumbnail;
+      document.getElementById('res-author').textContent = data.author;
+      document.getElementById('res-title').textContent = data.title;
 
-            if (tipe === 'error') {
-                box.classList.add('bg-red-500/10', 'text-red-400');
-            } else {
-                box.classList.add('bg-cyan-500/10', 'text-cyan-400');
-            }
-        }
-    </script>
+      const linksContainer = document.getElementById('download-links');
+      linksContainer.innerHTML = '';
+
+      data.downloads.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = item.primary
+          ? 'w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition flex items-center justify-between'
+          : 'w-full py-2.5 px-4 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 transition flex items-center justify-between';
+
+        btn.innerHTML = `<span>${item.label}</span><span>↓</span>`;
+        btn.onclick = () => triggerFileDownload(item.url, item.filename, btn);
+        linksContainer.appendChild(btn);
+      });
+
+      document.getElementById('result-card').classList.remove('hidden');
+    }
+
+    // Mengunduh file langsung sebagai Blob agar browser tidak sekadar membuka tab video baru
+    async function triggerFileDownload(fileUrl, filename, buttonEl) {
+      const originalHtml = buttonEl.innerHTML;
+      buttonEl.disabled = true;
+      buttonEl.innerHTML = '<span>Mengunduh file ke perangkat...</span>';
+
+      try {
+        const res = await fetch(fileUrl);
+        if (!res.ok) throw new Error('Direct blob blocked by CORS');
+        
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(blobUrl);
+      } catch (err) {
+        // Fallback: Jika server CDN memblokir fetch Blob (CORS), buka URL asli di tab baru
+        window.open(fileUrl, '_blank', 'noopener,noreferrer');
+      } finally {
+        buttonEl.disabled = false;
+        buttonEl.innerHTML = originalHtml;
+      }
+    }
+
+    // =========================================================================
+    // 5. RIWAYAT SESI
+    // =========================================================================
+    function addHistory(title, platform) {
+      const list = document.getElementById('history-list');
+      if (list.querySelector('li.italic')) list.innerHTML = '';
+
+      const li = document.createElement('li');
+      li.className = 'p-2.5 rounded-lg bg-slate-950 border border-slate-800/80 flex items-center justify-between gap-2';
+      li.innerHTML = `
+        <span class="truncate text-slate-300">${title}</span>
+        <span class="text-[10px] uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 shrink-0">${platform}</span>
+      `;
+      list.prepend(li);
+    }
+
+    function clearHistory() {
+      document.getElementById('history-list').innerHTML = '<li class="italic text-slate-500">Belum ada riwayat unduhan.</li>';
+    }
+  </script>
 </body>
 </html>
